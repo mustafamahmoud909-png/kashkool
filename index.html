@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3c96">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كشكولي">
+<title>كشكولي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادي وشخصي، زي كشكول المدرسة، من غير زحمة
+   IDEA: صفحة كشكول مسطّرة بهامش أحمر، كل يوم سطر عنوان
+   PICTURE: الأسبوع نفسه هو الصورة، النهاردة متعلّم بقلم هايلايت
+   COLOUR and TYPE: ورق أبيض، حبر أزرق، هامش أحمر، هايلايت أصفر. Aref Ruqaa للعناوين و IBM Plex Sans Arabic للكتابة
+   LAYOUT: عمود واحد للموبايل، شريط تحت فيه صفحتين: الأسبوع والأفكار */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f8,#0e1220);--paper:light-dark(#ffffff,#161b2e);--ink:light-dark(#1a2240,#e4e9ff);
+--blue:light-dark(#1f3c96,#8fa8ff);--soft:light-dark(#6b7393,#98a0c0);--rule:light-dark(#dbe4f6,#252c47);
+--red:light-dark(#e0525a,#ff7b82);--hi:light-dark(#fff07a,#5c5214);--line:light-dark(#c9d3ea,#2e3657)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font:700 40px/1.05 "Aref Ruqaa",serif;color:var(--blue);margin:0}
+.sync{font-size:13px;color:var(--soft);border:1px solid var(--line);background:var(--paper);border-radius:20px;min-height:40px;padding:0 12px;display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--soft)}.sync.ok i{background:#2fa36b}.sync.off i{background:var(--red)}
+.acc p{margin:6px 0;color:var(--soft);font-size:15px}.acc .row{margin-top:8px}.file{display:none}
+.wk{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;margin:10px 0 4px}
+.wk b{flex:1;text-align:center;font-weight:600}
+.wk small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--blue)}
+.ib:hover{background:var(--rule)}
+.ib svg{width:22px;height:22px}
+.prog{height:6px;background:var(--rule);border-radius:9px;overflow:hidden;margin:10px 2px 2px}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.pt{font-size:13px;color:var(--soft);margin:4px 2px 14px}
+.today-btn{border:0;background:none;color:var(--blue);font-size:13px;text-decoration:underline;padding:0 6px;min-height:28px}
+.page{background:var(--paper);border-radius:16px;border:1px solid var(--line);overflow:hidden;position:relative;margin-bottom:14px;
+ box-shadow:0 1px 0 var(--line),0 8px 20px -14px rgba(20,30,80,.35)}
+.page:not(.plain)::before{content:"";position:absolute;inset-block:0;right:46px;width:2px;background:var(--red);opacity:.55;pointer-events:none}
+.dh{display:flex;align-items:baseline;gap:10px;padding:12px 58px 6px 14px}
+.dh h2{margin:0;font:700 24px/1.2 "Aref Ruqaa",serif;color:var(--blue)}
+.dh span{color:var(--soft);font-size:14px}
+.dh em{margin-inline-start:auto;font-style:normal;font-size:13px;color:var(--soft)}
+.page.today .dh h2{background:linear-gradient(transparent 45%,var(--hi) 45%,var(--hi) 88%,transparent 88%);padding:0 4px}
+.page.inbox .dh h2{font-size:21px}
+ul{list-style:none;margin:0;padding:0;background:repeating-linear-gradient(var(--paper) 0 47px,var(--rule) 47px 48px)}
+li.t{display:flex;align-items:center;min-height:48px;padding-inline:4px 8px}
+.ck{width:48px;height:48px;flex:none;border:0;background:none;display:grid;place-items:center}
+.ck span{width:22px;height:22px;border:2px solid var(--blue);border-radius:5px;display:grid;place-items:center;transition:background .15s}
+.ck svg{width:16px;height:16px;opacity:0;color:#fff}
+.done .ck span{background:var(--blue)}.done .ck svg{opacity:1}
+.tx{flex:1;padding:10px 8px 10px 0;overflow-wrap:anywhere;cursor:pointer}
+.done .tx{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--blue)}
+.rl{flex:none;font-size:12px;color:var(--red);border:1px solid currentColor;border-radius:20px;padding:0 8px;margin-inline-start:4px;white-space:nowrap}
+form.add{display:flex;align-items:center;border-top:1px dashed var(--line)}
+form.add input{flex:1;border:0;background:transparent;padding:12px 8px 12px 0;font-size:16px;min-height:48px}
+form.add input::placeholder{color:var(--soft)}
+form.add .plus{width:48px;height:48px;display:grid;place-items:center;color:var(--blue);flex:none}
+form.add .plus svg{width:20px;height:20px}
+.cap{padding:14px}
+.cap textarea,.sheet textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px;font-size:16px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:0 16px;font-weight:500}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e1220)}
+.btn.del{color:var(--red);border-color:transparent;margin-inline-start:auto}
+.search{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:0 14px;font-size:16px;margin-bottom:12px}
+.note{padding:14px 58px 12px 14px;border-top:1px solid var(--rule)}
+.note:first-child{border-top:0}
+.note p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.note .meta button{border:0;background:none;color:var(--blue);min-height:36px;padding:0 8px;border-radius:8px;font-size:14px}
+.note .meta button:hover{background:var(--rule)}
+.note.used p{color:var(--soft)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 8px}
+.empty{padding:22px 58px 22px 14px;color:var(--soft)}
+nav.bar{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);z-index:5}
+nav.bar button{flex:1;max-width:220px;min-height:52px;border:0;border-radius:14px;background:none;font-weight:600;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:8px}
+nav.bar button svg{width:22px;height:22px}
+nav.bar button[aria-pressed=true]{background:var(--rule);color:var(--blue)}
+.ov{position:fixed;inset:0;background:rgba(10,15,35,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font:700 24px "Aref Ruqaa",serif;color:var(--blue)}
+.sheet label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e1220)}
+.toast{position:fixed;bottom:96px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--paper);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:20}
+.toast.on{display:flex}
+.toast button{border:0;background:none;color:var(--hi);font-weight:600;min-height:40px;padding:0 12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:380px){h1{font-size:34px}.page:not(.plain)::before{right:38px}.dh,.note,.empty{padding-right:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><h1>كشكولي</h1><button class="sync" id="sync"><i></i><span id="syncT">على الجهاز ده</span></button></header>
+
+ <section id="vTasks">
+  <div class="wk">
+   <button class="ib" id="prev" aria-label="الأسبوع اللي فات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+   <b id="wkTitle">الأسبوع ده</b>
+   <button class="ib" id="next" aria-label="الأسبوع الجاي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </div>
+  <div class="prog"><i id="bar" style="width:0"></i></div>
+  <div class="pt"><span id="ptxt"></span><button class="today-btn" id="toToday" hidden>ارجع للأسبوع ده</button></div>
+  <div id="days"></div>
+ </section>
+
+ <section id="vNotes" hidden>
+  <div class="page plain"><div class="cap">
+   <textarea id="noteIn" placeholder="اكتب أي فكرة جت في دماغك… من غير ترتيب"></textarea>
+   <div class="row"><button class="btn pri" id="noteSave">احفظ الفكرة</button></div>
+  </div></div>
+  <input class="search" id="q" type="search" placeholder="دوّر في أفكارك">
+  <div class="page" id="notes"></div>
+ </section>
+</div>
+
+<nav class="bar">
+ <button id="tabT" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14l2 2 4-4"/></svg>أسبوعي</button>
+ <button id="tabN" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>أفكاري</button>
+</nav>
+
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+ <h3 id="shT">تعديل</h3>
+ <textarea id="shText"></textarea>
+ <div id="shDays"><label>في أنهي يوم؟</label><div class="chips" id="chips"></div></div>
+ <div class="row"><button class="btn pri" id="shSave">حفظ</button><button class="btn" id="shCancel">إلغاء</button><button class="btn del" id="shDel">امسح</button></div>
+</div></div>
+
+<div class="ov" id="ov2"><div class="sheet acc" role="dialog" aria-modal="true" aria-labelledby="accT">
+ <h3 id="accT">حسابي وبياناتي</h3>
+ <div id="accBody"></div>
+ <label>نسخة احتياطية</label>
+ <p>ملف فيه كل تاسكاتك وأفكارك، تحتفظ بيه أو ترجّعه في أي وقت.</p>
+ <div class="row"><button class="btn" id="exp">نزّل نسخة</button><button class="btn" id="impB">رجّع من نسخة</button><input type="file" id="imp" class="file" accept=".json,application/json"></div>
+ <div class="row"><button class="btn" id="accClose" style="margin-inline-start:auto">قفل</button></div>
+</div></div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
+
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.14.1/';
+const DAYS=['السبت','الأحد','الإتنين','التلات','الأربع','الخميس','الجمعة'];
+const LS='kashkool-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const wkStart=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+1)%7));return x};
+const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const weeksBetween=(a,b)=>Math.round((parse(b)-parse(a))/(7*864e5));
+const fmt=(d,o)=>d.toLocaleDateString('ar-EG',o);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const curWeek=()=>key(wkStart(new Date()));
+const todayIdx=()=>(new Date().getDay()+1)%7;
+
+/* ---------- التخزين: على الجهاز، أو على Firebase لو داخل بحساب Google ---------- */
+let state={tasks:[],notes:[]};
+const readLocal=()=>{try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.tasks))return{tasks:s.tasks,notes:s.notes||[]}}catch(e){}return{tasks:[],notes:[]}};
+const writeLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}};
+state=readLocal();
+
+let F=null,A=null,auth=null,fdb=null,user=null,unsubs=[],cloudReady=false,cfg=null;
+const clean=o=>JSON.parse(JSON.stringify(o));
+function put(kind,obj){
+ if(user&&F){const {id,...rest}=obj;F.setDoc(F.doc(fdb,'users',user.uid,kind,id),clean(rest)).catch(writeErr)}
+ else writeLocal();
+}
+function del(kind,obj){
+ if(user&&F)F.deleteDoc(F.doc(fdb,'users',user.uid,kind,obj.id)).catch(writeErr);
+ else writeLocal();
+}
+function writeErr(e){console.error(e);toast('مقدرتش أحفظ على الحساب: '+(e.code||'خطأ'))}
+
+function setSync(){
+ const b=$('sync');b.className='sync';
+ if(!cfg){$('syncT').textContent='على الجهاز ده';return}
+ if(!user){$('syncT').textContent='ادخل بحساب Google';return}
+ if(!navigator.onLine){b.classList.add('off');$('syncT').textContent='من غير نت، هيتزامن بعدين';return}
+ b.classList.add('ok');$('syncT').textContent='متزامن';
+}
+addEventListener('online',setSync);addEventListener('offline',setSync);
+
+async function startCloud(){
+ try{cfg=(await import('./firebase-config.js')).default}catch(e){cfg=null}
+ setSync();if(!cfg||!cfg.apiKey)return(cfg=null,setSync());
+ try{
+  const [ap,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  A=au;F=fs;
+  const app=ap.initializeApp(cfg);
+  auth=A.getAuth(app);
+  try{fdb=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch(e){fdb=F.getFirestore(app)}
+  A.getRedirectResult(auth).catch(e=>console.warn(e));
+  A.onAuthStateChanged(auth,u=>{user=u;u?attach(u):detach();setSync();renderAcc()});
+ }catch(e){console.error(e);$('syncT').textContent='مش قادر يوصل لـ Google';}
+}
+async function attach(u){
+ detach();
+ // أول دخول: ارفع اللي كان متسجل على الجهاز ده
+ const local=readLocal();
+ if(local.tasks.length||local.notes.length){
+  const all=[...local.tasks.map(t=>['tasks',t]),...local.notes.map(n=>['notes',n])];
+  for(let i=0;i<all.length;i+=400){
+   const b=F.writeBatch(fdb);
+   for(const [k,o] of all.slice(i,i+400)){const {id,...rest}=o;b.set(F.doc(fdb,'users',u.uid,k,id),clean(rest),{merge:true})}
+   b.commit().catch(writeErr);
+  }
+  try{localStorage.setItem(LS+'-backup',JSON.stringify(local));localStorage.removeItem(LS)}catch(e){}
+  toast('اترفع اللي كان على الجهاز ده لحسابك');
+ }
+ cloudReady=false;let got={tasks:false,notes:false};
+ for(const kind of ['tasks','notes']){
+  unsubs.push(F.onSnapshot(F.collection(fdb,'users',u.uid,kind),{includeMetadataChanges:false},snap=>{
+   state[kind]=snap.docs.map(d=>({...d.data(),id:d.id}));
+   if(!snap.metadata.fromCache)got[kind]=true;
+   if(got.tasks&&got.notes&&!cloudReady){cloudReady=true;const n=rollover();if(n)toast(`اترحّل ${n} تاسك من الأسبوع اللي فات`)}
+   if(!$('ov').classList.contains('on'))render();
+  },e=>{console.error(e);toast('في مشكلة في الوصول للبيانات: '+(e.code||''))}));
+ }
+}
+function detach(){unsubs.forEach(f=>f());unsubs=[];cloudReady=false;if(!user){state=readLocal();render()}}
+async function login(){
+ const p=new A.GoogleAuthProvider();
+ try{await A.signInWithPopup(auth,p)}
+ catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')A.signInWithRedirect(auth,p);else toast('الدخول مكملش: '+(e.code||''))}
+}
+
+/* ---------- الترحيل ---------- */
+function rollover(){
+ const cw=curWeek(),old=addDays(cw,-182);let n=0;
+ for(const t of [...state.tasks]){
+  if(!t.done&&t.week<cw){t.rolled=(t.rolled||0)+Math.max(1,weeksBetween(t.week,cw));t.week=cw;t.day=null;n++;put('tasks',t)}
+  else if(t.done&&t.week<old){state.tasks.splice(state.tasks.indexOf(t),1);del('tasks',t)}
+ }
+ return n;
+}
+
+/* ---------- العرض ---------- */
+const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+let viewWeek=curWeek();
+function taskLi(t){
+ return `<li class="t${t.done?' done':''}" data-id="${esc(t.id)}"><button class="ck" data-a="tog" aria-label="${t.done?'رجّعها مش خلصانة':'علّم إنها خلصت'}"><span>${ICK}</span></button><span class="tx" data-a="edit">${esc(t.text)}</span>${t.rolled&&!t.done?`<span class="rl">مرحّلة ×${esc(t.rolled)}</span>`:''}</li>`;
+}
+function section(day,title,sub,cls){
+ const list=state.tasks.filter(t=>t.week===viewWeek&&t.day===day).sort((a,b)=>(a.done-b.done)||(a.ts-b.ts));
+ const dn=list.filter(t=>t.done).length;
+ if(day===null&&!list.length)return '';
+ return `<div class="page ${cls}" id="d${day===null?'x':day}"><div class="dh"><h2>${title}</h2><span>${sub}</span>${list.length?`<em>${dn}/${list.length}</em>`:''}</div>
+ <ul>${list.map(taskLi).join('')}</ul>
+ <form class="add" data-day="${day===null?'':day}"><span class="plus">${IPL}</span><input enterkeyhint="done" placeholder="${day===null?'تاسك للأسبوع من غير يوم':'زوّد تاسك'}" aria-label="تاسك جديدة ليوم ${title}"></form></div>`;
+}
+function renderTasks(){
+ const cw=curWeek(),s=parse(viewWeek),e=parse(addDays(viewWeek,6));
+ const isCur=viewWeek===cw,diff=weeksBetween(cw,viewWeek);
+ const name=isCur?'الأسبوع ده':diff===1?'الأسبوع الجاي':diff===-1?'الأسبوع اللي فات':(diff>0?'بعد ':'من ')+Math.abs(diff)+' أسابيع';
+ $('wkTitle').innerHTML=`${name}<small>${fmt(s,{day:'numeric',month:'long'})} إلى ${fmt(e,{day:'numeric',month:'long'})}</small>`;
+ const wk=state.tasks.filter(t=>t.week===viewWeek),dn=wk.filter(t=>t.done).length;
+ $('bar').style.width=wk.length?(dn/wk.length*100)+'%':'0';
+ $('ptxt').textContent=wk.length?`خلصت ${dn} من ${wk.length}`+(dn===wk.length?'، أسبوع نضيف':''):'لسه مفيش تاسكات في الأسبوع ده';
+ $('toToday').hidden=isCur;
+ const ti=todayIdx(),act=document.activeElement,focusDay=act&&act.closest&&act.closest('form.add')?act.closest('.page').id:null;
+ let h=section(null,'لسه ملهاش يوم','المرحّلة والعامة','inbox');
+ for(let i=0;i<7;i++)h+=section(i,DAYS[i],fmt(parse(addDays(viewWeek,i)),{day:'numeric',month:'short'}),isCur&&i===ti?'today':'');
+ $('days').innerHTML=h;
+ if(focusDay){const ni=document.querySelector('#'+focusDay+' form.add input');if(ni)ni.focus()}
+}
+function renderNotes(){
+ const q=$('q').value.trim();
+ const list=state.notes.filter(n=>!q||String(n.text).includes(q)).sort((a,b)=>b.ts-a.ts);
+ $('notes').innerHTML=list.length?list.map(n=>`<div class="note${n.task?' used':''}" data-id="${esc(n.id)}"><p>${esc(n.text)}</p><div class="meta"><span>${esc(fmt(new Date(n.ts),{weekday:'long',day:'numeric',month:'long'}))}</span>${n.task?'<span class="tag">بقت تاسك</span>':''}<span style="flex:1"></span><button data-a="totask">حوّلها لتاسك</button><button data-a="editn">تعديل</button></div></div>`).join('')
+ :`<div class="empty">${q?'مفيش فكرة فيها الكلام ده':'أول فكرة تيجي في دماغك اكتبها فوق، حتى لو نص جملة'}</div>`;
+}
+function render(){renderTasks();renderNotes()}
+
+/* ---------- التاسكات ---------- */
+$('days').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,inp=f.querySelector('input'),txt=inp.value.trim();if(!txt)return;
+ const t={id:uid(),text:txt,week:viewWeek,day:f.dataset.day===''?null:+f.dataset.day,done:false,rolled:0,ts:Date.now()};
+ state.tasks.push(t);put('tasks',t);inp.value='';renderTasks();
+});
+$('days').addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]');if(!a)return;const li=a.closest('li');if(!li)return;
+ const t=state.tasks.find(x=>x.id===li.dataset.id);if(!t)return;
+ if(a.dataset.a==='tog'){t.done=!t.done;t.doneAt=t.done?Date.now():null;put('tasks',t);renderTasks()}
+ else openSheet('tasks',t);
+});
+$('prev').onclick=()=>{viewWeek=addDays(viewWeek,-7);renderTasks()};
+$('next').onclick=()=>{viewWeek=addDays(viewWeek,7);renderTasks()};
+$('toToday').onclick=()=>{viewWeek=curWeek();renderTasks()};
+
+/* ---------- الأفكار ---------- */
+$('noteSave').onclick=()=>{const v=$('noteIn').value.trim();if(!v)return;const n={id:uid(),text:v,ts:Date.now()};state.notes.push(n);put('notes',n);$('noteIn').value='';renderNotes();toast('اتحفظت الفكرة')};
+$('q').addEventListener('input',renderNotes);
+$('notes').addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]');if(!a)return;const n=state.notes.find(x=>x.id===a.closest('.note').dataset.id);if(!n)return;
+ if(a.dataset.a==='editn')return openSheet('notes',n);
+ const t={id:uid(),text:String(n.text).split('\n')[0].slice(0,140),week:curWeek(),day:null,done:false,rolled:0,ts:Date.now()};
+ state.tasks.push(t);put('tasks',t);n.task=true;put('notes',n);render();toast('اتضافت للأسبوع ده تحت "لسه ملهاش يوم"');
+});
+
+/* ---------- شيت التعديل ---------- */
+let curId=null,mode='',pick=null;
+const curObj=()=>state[mode].find(x=>x.id===curId);
+function chips(){
+ const opts=[[null,'من غير يوم'],...DAYS.map((d,i)=>[i,d]),['next','الأسبوع الجاي']];
+ $('chips').innerHTML=opts.map(([v,l])=>`<button data-v="${v===null?'':v}" aria-pressed="${String(pick)===String(v)}">${l}</button>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;pick=v===''?null:v==='next'?'next':+v;chips()});
+function openSheet(m,obj){
+ mode=m;curId=obj.id;$('shT').textContent=m==='tasks'?'تعديل التاسك':'تعديل الفكرة';
+ $('shText').value=obj.text;$('shDays').hidden=m!=='tasks';pick=m==='tasks'?obj.day:null;if(m==='tasks')chips();
+ $('ov').classList.add('on');setTimeout(()=>$('shText').focus(),50);
+}
+const close=()=>{$('ov').classList.remove('on');$('ov2').classList.remove('on');curId=null;render()};
+$('shCancel').onclick=close;
+for(const o of ['ov','ov2'])$(o).addEventListener('click',e=>{if(e.target===$(o))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('shSave').onclick=()=>{
+ const o=curObj();if(!o)return close();const v=$('shText').value.trim();if(!v)return;o.text=v;
+ if(mode==='tasks'){if(pick==='next'){o.week=addDays(o.week,7);o.day=null}else o.day=pick}
+ put(mode,o);close();
+};
+$('shDel').onclick=()=>{
+ const o=curObj();if(!o)return close();const kind=mode,arr=state[kind];
+ arr.splice(arr.indexOf(o),1);del(kind,o);close();
+ toast(kind==='tasks'?'التاسك اتمسحت':'الفكرة اتمسحت',()=>{state[kind].push(o);put(kind,o);render()});
+};
+
+/* ---------- الحساب والنسخة الاحتياطية ---------- */
+function renderAcc(){
+ let h;
+ if(!cfg)h='<p>بياناتك محفوظة على الجهاز ده بس. لسه مفيش ربط بحساب Google.</p>';
+ else if(!F)h='<p>بيحمّل…</p>';
+ else if(!user)h='<p>ادخل بحساب Google عشان تاسكاتك وأفكارك تبقى هي هي على الموبايل واللابتوب.</p><div class="row"><button class="btn pri" data-a="in">ادخل بحساب Google</button></div>';
+ else h=`<p>داخل بـ <b>${esc(user.email||'')}</b>. أي حاجة بتكتبها بتتحفظ على حسابك، وبتشتغل حتى لو النت فاصل.</p><div class="row"><button class="btn" data-a="out">اخرج من الحساب</button></div>`;
+ $('accBody').innerHTML=h;
+}
+$('accBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='in')login();else{A.signOut(auth);user=null;state=readLocal();render()}});
+$('sync').onclick=()=>{renderAcc();$('ov2').classList.add('on')};
+$('accClose').onclick=close;
+$('exp').onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:'kashkool',v:1,at:new Date().toISOString(),tasks:state.tasks,notes:state.notes},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashkool-'+key(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('impB').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks))throw 0;let n=0;
+  for(const kind of ['tasks','notes'])for(const o of d[kind]||[]){
+   if(!o||!o.id||typeof o.text!=='string')continue;const i=state[kind].findIndex(x=>x.id===o.id);
+   if(i>=0)state[kind][i]=o;else state[kind].push(o);put(kind,o);n++;
+  }
+  close();toast(`رجعت ${n} حاجة من النسخة`);
+ }catch(err){toast('الملف ده مش نسخة من كشكولي')}
+ e.target.value='';
+};
+
+/* ---------- عام ---------- */
+let tt=null,undoFn=null;
+function toast(msg,fn){$('toastT').textContent=msg;undoFn=fn||null;$('undo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),fn?6000:2800)}
+$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
+function tab(n){$('vTasks').hidden=n!=='t';$('vNotes').hidden=n!=='n';$('tabT').setAttribute('aria-pressed',n==='t');$('tabN').setAttribute('aria-pressed',n==='n');scrollTo(0,0)}
+$('tabT').onclick=()=>tab('t');$('tabN').onclick=()=>tab('n');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!user||cloudReady)){if(rollover())toast('اترحّلت التاسكات اللي مخلصتش');renderTasks()}});
+
+{const r=rollover();render();if(r)toast(`اترحّل ${r} تاسك من الأسبوع اللي فات`)}
+const td=document.querySelector('.page.today');if(td&&todayIdx()>1)td.scrollIntoView({block:'start'});
+startCloud();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
