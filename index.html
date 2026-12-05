@@ -235,11 +235,28 @@ async function attach(u){
  }
 }
 function detach(){unsubs.forEach(f=>f());unsubs=[];cloudReady=false;if(!user){state=readLocal();render()}}
-async function login(){
- const p=new A.GoogleAuthProvider();
- try{await A.signInWithPopup(auth,p)}
- catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')A.signInWithRedirect(auth,p);else toast('الدخول مكملش: '+(e.code||''))}
-}
+const busy=new Set();
+const AERR={
+ 'auth/invalid-credential':'الإيميل أو الباسورد غلط. لو داخل بجوجل على اللابتوب، اعمل باسورد من هناك الأول.',
+ 'auth/wrong-password':'الباسورد غلط.',
+ 'auth/user-not-found':'مفيش حساب بالإيميل ده. دوس "أول مرة؟ اعمل حساب".',
+ 'auth/invalid-email':'الإيميل مكتوب غلط.',
+ 'auth/missing-password':'اكتب الباسورد.',
+ 'auth/weak-password':'الباسورد لازم يبقى 6 حروف على الأقل.',
+ 'auth/email-already-in-use':'الإيميل ده عليه حساب بالفعل (غالباً بجوجل). ادخل بجوجل على اللابتوب واعمل باسورد من هناك، وبعدين ادخل بيه هنا.',
+ 'auth/operation-not-allowed':'الدخول بالإيميل لسه مش متفعّل في Firebase.',
+ 'auth/requires-recent-login':'اخرج من الحساب وادخل تاني بجوجل، وبعدين اعمل الباسورد على طول.',
+ 'auth/provider-already-linked':'حسابك عليه باسورد بالفعل.',
+ 'auth/too-many-requests':'محاولات كتير، استنى شوية وجرب تاني.',
+ 'auth/network-request-failed':'مفيش نت، جرّب لما يرجع.',
+ 'auth/popup-blocked':'المتصفح قفل شباك الدخول. ادخل بالإيميل والباسورد بدل جوجل.',
+ 'auth/cancelled-popup-request':'',
+ 'auth/popup-closed-by-user':''
+};
+function authErr(e){const m=AERR[e&&e.code];if(m==='')return;$('accMsg')?($('accMsg').textContent=m||('حصلت مشكلة: '+((e&&e.code)||'')) ):toast(m||(e&&e.code)||'خطأ')}
+async function guard(k,fn){if(busy.has(k))return;busy.add(k);if($('accMsg'))$('accMsg').textContent='';try{await fn()}catch(e){authErr(e)}busy.delete(k)}
+const login=()=>guard('g',()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+const emVal=()=>($('em')?$('em').value.trim():''),pwVal=()=>($('pw')?$('pw').value:'');
 
 /* ---------- الترحيل ---------- */
 function rollover(){
@@ -346,13 +363,33 @@ $('shDel').onclick=()=>{
 /* ---------- الحساب والنسخة الاحتياطية ---------- */
 function renderAcc(){
  let h;
- if(!cfg)h='<p>بياناتك محفوظة على الجهاز ده بس. لسه مفيش ربط بحساب Google.</p>';
+ if(!cfg)h='<p>بياناتك محفوظة على الجهاز ده بس. لسه مفيش ربط بحساب.</p>';
  else if(!F)h='<p>بيحمّل…</p>';
- else if(!user)h='<p>ادخل بحساب Google عشان تاسكاتك وأفكارك تبقى هي هي على الموبايل واللابتوب.</p><div class="row"><button class="btn pri" data-a="in">ادخل بحساب Google</button></div>';
- else h=`<p>داخل بـ <b>${esc(user.email||'')}</b>. أي حاجة بتكتبها بتتحفظ على حسابك، وبتشتغل حتى لو النت فاصل.</p><div class="row"><button class="btn" data-a="out">اخرج من الحساب</button></div>`;
- $('accBody').innerHTML=h;
+ else if(!user)h=`<p>ادخل عشان تاسكاتك وأفكارك تبقى هي هي على الموبايل واللابتوب.</p>
+ <div class="row"><button class="btn pri" data-a="in">ادخل بحساب Google</button></div>
+ <label for="em">أو بالإيميل والباسورد (الأنسب للآيفون)</label>
+ <input class="search" id="em" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr">
+ <input class="search" id="pw" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr">
+ <div class="row" style="margin-top:0"><button class="btn pri" data-a="emin">ادخل</button><button class="btn" data-a="emnew">أول مرة؟ اعمل حساب</button><button class="btn" data-a="reset">نسيت الباسورد</button></div>`;
+ else{
+  const hasPw=user.providerData.some(x=>x.providerId==='password');
+  h=`<p>داخل بـ <b>${esc(user.email||'')}</b>. أي حاجة بتكتبها بتتحفظ على حسابك، وبتشتغل حتى لو النت فاصل.</p>`+
+  (hasPw?'':`<label for="pw">اعمل باسورد عشان تدخل بيه من الآيفون</label>
+  <input class="search" id="pw" type="password" autocomplete="new-password" placeholder="باسورد جديد، 6 حروف على الأقل" dir="ltr">
+  <div class="row" style="margin-top:0"><button class="btn pri" data-a="link">احفظ الباسورد</button></div>`)+
+  '<div class="row"><button class="btn" data-a="out">اخرج من الحساب</button></div>';
+ }
+ $('accBody').innerHTML=h+'<p id="accMsg" role="status" style="color:var(--red)"></p>';
 }
-$('accBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='in')login();else{A.signOut(auth);user=null;state=readLocal();render()}});
+$('accBody').addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
+ if(act==='in')login();
+ else if(act==='emin')guard('emin',()=>A.signInWithEmailAndPassword(auth,emVal(),pwVal()));
+ else if(act==='emnew')guard('emnew',()=>A.createUserWithEmailAndPassword(auth,emVal(),pwVal()));
+ else if(act==='reset')guard('reset',async()=>{if(!emVal())throw{code:'auth/invalid-email'};await A.sendPasswordResetEmail(auth,emVal());$('accMsg').textContent='بعتلك إيميل تغيّر منه الباسورد (بص في الـ Spam كمان).'});
+ else if(act==='link')guard('link',async()=>{await A.linkWithCredential(user,A.EmailAuthProvider.credential(user.email,pwVal()));await user.reload();renderAcc();$('accMsg').textContent='تمام. دلوقتي تقدر تدخل من الآيفون بإيميلك والباسورد ده.'});
+ else if(act==='out'){A.signOut(auth);user=null;state=readLocal();render()}
+});
 $('sync').onclick=()=>{renderAcc();$('ov2').classList.add('on')};
 $('accClose').onclick=close;
 $('exp').onclick=()=>{
