@@ -1,5 +1,5 @@
 // يخلي كشكولي يفتح حتى من غير نت
-const CACHE = 'kashkool-v1';
+const CACHE = 'kashkool-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
