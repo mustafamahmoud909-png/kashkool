@@ -111,6 +111,22 @@ nav.bar button[aria-pressed=true]{background:var(--rule);color:var(--blue)}
 .toast.on{display:flex}
 .toast button{border:0;background:none;color:var(--hi);font-weight:600;min-height:40px;padding:0 12px}
 [hidden]{display:none!important}
+.mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mic{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:0 14px;display:flex;align-items:center;gap:6px;color:var(--blue);font-weight:500}
+.mic svg{width:18px;height:18px}
+.mrow.on .mic{background:var(--red);border-color:var(--red);color:#fff}
+.mrow.on .mic span::after{content:"... دوس عشان توقف"}
+.lang{min-height:40px;border:0;background:none;color:var(--soft);font-size:14px;text-decoration:underline;padding:0 8px}
+.interim{flex-basis:100%;color:var(--soft);font-size:14px;min-height:0}
+.interim:empty{display:none}
+@media (prefers-reduced-motion:no-preference){.mrow.on .mic{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.7}}}
+.newm{width:100%;min-height:52px;margin-bottom:12px;font-size:17px}
+.note.mt{cursor:pointer}
+.note.mt h4{margin:0 0 2px;font-size:17px;color:var(--blue)}
+.note.mt p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
+.sheet textarea.big{min-height:200px}
+.saved{font-size:13px;color:var(--soft);margin:8px 0 0}
+@media(max-width:400px){nav.bar button{font-size:14px;gap:5px}nav.bar button svg{width:20px;height:20px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:380px){h1{font-size:34px}.page:not(.plain)::before{right:38px}.dh,.note,.empty{padding-right:48px}}
 </style>
@@ -132,18 +148,40 @@ nav.bar button[aria-pressed=true]{background:var(--rule);color:var(--blue)}
 
  <section id="vNotes" hidden>
   <div class="page plain"><div class="cap">
-   <textarea id="noteIn" placeholder="اكتب أي فكرة جت في دماغك… من غير ترتيب"></textarea>
+   <textarea id="noteIn" data-mic placeholder="اكتب أي فكرة جت في دماغك… من غير ترتيب"></textarea>
    <div class="row"><button class="btn pri" id="noteSave">احفظ الفكرة</button></div>
   </div></div>
   <input class="search" id="q" type="search" placeholder="دوّر في أفكارك">
   <div class="page" id="notes"></div>
+ </section>
+
+ <section id="vMeet" hidden>
+  <button class="btn pri newm" id="newMeet">ميتنج جديد</button>
+  <input class="search" id="mq" type="search" placeholder="دوّر باسم العميل أو أي كلمة">
+  <div class="page" id="meets"></div>
  </section>
 </div>
 
 <nav class="bar">
  <button id="tabT" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14l2 2 4-4"/></svg>أسبوعي</button>
  <button id="tabN" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>أفكاري</button>
+ <button id="tabM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="8" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.6a3.5 3.5 0 0 1 0 6.8"/></svg>الميتنجات</button>
 </nav>
+
+<div class="ov" id="ov3"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT">
+ <h3 id="mT">ميتنج</h3>
+ <label for="mClient">مع مين / عن إيه</label>
+ <input class="search" id="mClient" placeholder="اسم العميل أو الموضوع" style="margin:0">
+ <label for="mDate">التاريخ</label>
+ <input class="search" id="mDate" type="date" style="margin:0">
+ <label for="mText">الملاحظات</label>
+ <textarea id="mText" data-mic class="big" placeholder="اكتب أو سجّل بصوتك أي حاجة اتقالت"></textarea>
+ <label for="mAct">مطلوب مني (كل سطر حاجة)</label>
+ <textarea id="mAct" data-mic class="sm" placeholder="ابعت عرض السعر&#10;أراجع الرسومات"></textarea>
+ <div class="row"><button class="btn" id="mToTasks">حوّل المطلوب لتاسكات</button></div>
+ <p class="saved" id="mSaved">بيتحفظ لوحده وإنت بتكتب</p>
+ <div class="row"><button class="btn pri" id="mClose">تمام</button><button class="btn del" id="mDel">امسح الميتنج</button></div>
+</div></div>
 
 <div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
  <h3 id="shT">تعديل</h3>
@@ -151,13 +189,13 @@ nav.bar button[aria-pressed=true]{background:var(--rule);color:var(--blue)}
  <div id="shDays">
   <label for="shNote">ملاحظات</label>
   <div class="hist" id="hist"></div>
-  <textarea id="shNote" class="sm" placeholder="عملت إيه؟ اتعلمت إيه؟ وقفت فين؟"></textarea>
+  <textarea id="shNote" data-mic class="sm" placeholder="عملت إيه؟ اتعلمت إيه؟ وقفت فين؟"></textarea>
   <label>في أنهي يوم؟</label><div class="chips" id="chips"></div>
   <div class="cont">
    <button class="btn" id="contOpen">كمّلها يوم تاني</button>
    <div id="contForm" hidden>
     <label for="contNext">هتعمل فيها إيه المرة الجاية؟</label>
-    <textarea id="contNext" class="sm" placeholder="مثلاً: أجرّب الطريقة التانية وأتعمق فيها"></textarea>
+    <textarea id="contNext" data-mic class="sm" placeholder="مثلاً: أجرّب الطريقة التانية وأتعمق فيها"></textarea>
     <label>إمتى؟</label><div class="chips" id="chips2"></div>
     <div class="row"><button class="btn pri" id="contGo">خلّص دي واعمل التكملة</button></div>
    </div>
@@ -196,7 +234,8 @@ const todayIdx=()=>(new Date().getDay()+1)%7;
 
 /* ---------- التخزين: على الجهاز، أو على Firebase لو داخل بحساب Google ---------- */
 let state={tasks:[],notes:[]};
-const readLocal=()=>{try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.tasks))return{tasks:s.tasks,notes:s.notes||[]}}catch(e){}return{tasks:[],notes:[]}};
+const KINDS=['tasks','notes','meetings'];
+const readLocal=()=>{try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.tasks))return{tasks:s.tasks,notes:s.notes||[],meetings:s.meetings||[]}}catch(e){}return{tasks:[],notes:[],meetings:[]}};
 const writeLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}};
 state=readLocal();
 
@@ -239,8 +278,8 @@ async function attach(u){
  detach();
  // أول دخول: ارفع اللي كان متسجل على الجهاز ده
  const local=readLocal();
- if(local.tasks.length||local.notes.length){
-  const all=[...local.tasks.map(t=>['tasks',t]),...local.notes.map(n=>['notes',n])];
+ if(KINDS.some(k=>local[k].length)){
+  const all=KINDS.flatMap(k=>local[k].map(o=>[k,o]));
   for(let i=0;i<all.length;i+=400){
    const b=F.writeBatch(fdb);
    for(const [k,o] of all.slice(i,i+400)){const {id,...rest}=o;b.set(F.doc(fdb,'users',u.uid,k,id),clean(rest),{merge:true})}
@@ -249,12 +288,12 @@ async function attach(u){
   try{localStorage.setItem(LS+'-backup',JSON.stringify(local));localStorage.removeItem(LS)}catch(e){}
   toast('اترفع اللي كان على الجهاز ده لحسابك');
  }
- cloudReady=false;let got={tasks:false,notes:false};
- for(const kind of ['tasks','notes']){
+ cloudReady=false;let got={};
+ for(const kind of KINDS){
   unsubs.push(F.onSnapshot(F.collection(fdb,'users',u.uid,kind),{includeMetadataChanges:false},snap=>{
    state[kind]=snap.docs.map(d=>({...d.data(),id:d.id}));
    if(!snap.metadata.fromCache)got[kind]=true;
-   if(got.tasks&&got.notes&&!cloudReady){cloudReady=true;const n=rollover();if(n)toast(`اترحّل ${n} تاسك من الأسبوع اللي فات`)}
+   if(KINDS.every(k=>got[k])&&!cloudReady){cloudReady=true;const n=rollover();if(n)toast(`اترحّل ${n} تاسك من الأسبوع اللي فات`)}
    if(!$('ov').classList.contains('on'))render();
   },e=>{console.error(e);toast('في مشكلة في الوصول للبيانات: '+(e.code||''))}));
  }
@@ -334,7 +373,7 @@ function renderNotes(){
  $('notes').innerHTML=list.length?list.map(n=>`<div class="note${n.task?' used':''}" data-id="${esc(n.id)}"><p>${esc(n.text)}</p><div class="meta"><span>${esc(fmt(new Date(n.ts),{weekday:'long',day:'numeric',month:'long'}))}</span>${n.task?'<span class="tag">بقت تاسك</span>':''}<span style="flex:1"></span><button data-a="totask">حوّلها لتاسك</button><button data-a="editn">تعديل</button></div></div>`).join('')
  :`<div class="empty">${q?'مفيش فكرة فيها الكلام ده':'أول فكرة تيجي في دماغك اكتبها فوق، حتى لو نص جملة'}</div>`;
 }
-function render(){renderTasks();renderNotes()}
+function render(){renderTasks();renderNotes();renderMeets()}
 
 /* ---------- التاسكات ---------- */
 $('days').addEventListener('submit',e=>{
@@ -400,9 +439,9 @@ function openSheet(m,obj){
  if(m==='tasks'){chips();renderHist(obj)}
  $('ov').classList.add('on');setTimeout(()=>$('shText').focus(),50);
 }
-const close=()=>{$('ov').classList.remove('on');$('ov2').classList.remove('on');curId=null;render()};
+const close=()=>{stopMic();if($('ov3').classList.contains('on'))flushMeet();for(const o of ['ov','ov2','ov3'])$(o).classList.remove('on');curId=null;render()};
 $('shCancel').onclick=close;
-for(const o of ['ov','ov2'])$(o).addEventListener('click',e=>{if(e.target===$(o))close()});
+for(const o of ['ov','ov2','ov3'])$(o).addEventListener('click',e=>{if(e.target===$(o))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function applyEdits(o){
  const v=$('shText').value.trim();if(v)o.text=v;
@@ -464,7 +503,7 @@ $('accBody').addEventListener('click',e=>{
 $('sync').onclick=()=>{renderAcc();$('ov2').classList.add('on')};
 $('accClose').onclick=close;
 $('exp').onclick=()=>{
- const blob=new Blob([JSON.stringify({app:'kashkool',v:1,at:new Date().toISOString(),tasks:state.tasks,notes:state.notes},null,1)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'kashkool',v:1,at:new Date().toISOString(),tasks:state.tasks,notes:state.notes,meetings:state.meetings},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashkool-'+key(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 };
 $('impB').onclick=()=>$('imp').click();
@@ -472,7 +511,7 @@ $('imp').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks))throw 0;let n=0;
-  for(const kind of ['tasks','notes'])for(const o of d[kind]||[]){
+  for(const kind of KINDS)for(const o of d[kind]||[]){
    if(!o||!o.id||typeof o.text!=='string')continue;const i=state[kind].findIndex(x=>x.id===o.id);
    if(i>=0)state[kind][i]=o;else state[kind].push(o);put(kind,o);n++;
   }
@@ -485,12 +524,93 @@ $('imp').onchange=async e=>{
 let tt=null,undoFn=null;
 function toast(msg,fn){$('toastT').textContent=msg;undoFn=fn||null;$('undo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),fn?6000:2800)}
 $('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
-function tab(n){$('vTasks').hidden=n!=='t';$('vNotes').hidden=n!=='n';$('tabT').setAttribute('aria-pressed',n==='t');$('tabN').setAttribute('aria-pressed',n==='n');scrollTo(0,0)}
-$('tabT').onclick=()=>tab('t');$('tabN').onclick=()=>tab('n');
+function tab(n){for(const [v,b,k] of [['vTasks','tabT','t'],['vNotes','tabN','n'],['vMeet','tabM','m']]){$(v).hidden=n!==k;$(b).setAttribute('aria-pressed',n===k)}scrollTo(0,0);try{localStorage.setItem('kk-tab',n)}catch(e){}}
+$('tabT').onclick=()=>tab('t');$('tabN').onclick=()=>tab('n');$('tabM').onclick=()=>tab('m');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!user||cloudReady)){if(rollover())toast('اترحّلت التاسكات اللي مخلصتش');renderTasks()}});
 
 {const r=rollover();render();if(r)toast(`اترحّل ${r} تاسك من الأسبوع اللي فات`)}
 const td=document.querySelector('.page.today');if(td&&todayIdx()>1)td.scrollIntoView({block:'start'});
+/* ---------- التسجيل بالصوت ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let lang='ar-EG';try{lang=localStorage.getItem('kk-lang')||'ar-EG'}catch(e){}
+let rec=null,recRow=null;
+function updLang(){document.querySelectorAll('.lang').forEach(b=>b.textContent=lang==='ar-EG'?'بالعربي':'English')}
+function stopMic(){if(rec){try{rec.stop()}catch(e){}}}
+const MICERR={'not-allowed':'لازم تسمح للأبلكيشن يستخدم المايك من إعدادات المتصفح.','service-not-allowed':'التسجيل مقفول. على الآيفون: الإعدادات ← Siri وشغّل الإملاء (Dictation).','network':'التسجيل بالصوت محتاج نت.','audio-capture':'مش لاقي مايك.','language-not-supported':'اللغة دي مش مدعومة هنا.'};
+function toggleMic(t,row){
+ if(rec){const same=recRow===row;stopMic();if(same)return}
+ if(!SR)return toast('المتصفح ده مش بيدعم التسجيل. استعمل زرار المايك اللي في الكيبورد.');
+ const r=new SR();r.lang=lang;r.continuous=true;r.interimResults=true;
+ const base=t.value.replace(/\s*$/,'');let finals='';const im=row.querySelector('.interim');
+ r.onresult=e=>{let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)finals+=x[0].transcript.trim()+' ';else interim+=x[0].transcript}
+  t.value=(base?base+(base.endsWith('\n')?'':' '):'')+finals.trim();im.textContent=interim;
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ r.onerror=e=>{const m=MICERR[e.error];if(m)toast(m)};
+ r.onend=()=>{row.classList.remove('on');im.textContent='';if(rec===r){rec=null;recRow=null}};
+ try{r.start();rec=r;recRow=row;row.classList.add('on')}catch(e){toast('مقدرتش أبدأ التسجيل')}
+}
+document.querySelectorAll('textarea[data-mic]').forEach(t=>{
+ const row=document.createElement('div');row.className='mrow';
+ row.innerHTML=`<button type="button" class="mic">${IMIC}<span>سجّل بصوتك</span></button><button type="button" class="lang" aria-label="غيّر لغة التسجيل"></button><span class="interim" aria-live="polite"></span>`;
+ t.after(row);
+ row.querySelector('.mic').onclick=()=>toggleMic(t,row);
+ row.querySelector('.lang').onclick=()=>{stopMic();lang=lang==='ar-EG'?'en-US':'ar-EG';try{localStorage.setItem('kk-lang',lang)}catch(e){}updLang()};
+});
+updLang();
+
+/* ---------- الميتنجات ---------- */
+let meetId=null,mTimer=null;
+function renderMeets(){
+ const q=$('mq').value.trim();
+ const list=(state.meetings||[]).filter(m=>!q||[m.client,m.text,m.actions].some(x=>String(x||'').includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts);
+ $('meets').innerHTML=list.length?list.map(m=>{
+  const acts=String(m.actions||'').split('\n').filter(x=>x.trim()).length;
+  return `<div class="note mt" data-id="${esc(m.id)}"><h4>${esc(m.client||'ميتنج من غير اسم')}</h4><p>${esc(m.text||'')}</p><div class="meta"><span>${esc(m.date?fmt(parse(m.date),{weekday:'long',day:'numeric',month:'long'}):'')}</span>${acts?`<span class="tag">${acts} مطلوب</span>`:''}</div></div>`}).join('')
+ :`<div class="empty">${q?'مفيش ميتنج فيه الكلام ده':'أول ميتنج تدخله، دوس "ميتنج جديد" واكتب أو سجّل بصوتك.'}</div>`;
+}
+function openMeet(m){
+ meetId=m?m.id:uid();
+ $('mT').textContent=m?'ميتنج':'ميتنج جديد';
+ $('mClient').value=m?.client||'';$('mDate').value=m?.date||key(new Date());
+ $('mText').value=m?.text||'';$('mAct').value=m?.actions||'';
+ $('mSaved').textContent=m?'بيتحفظ لوحده وإنت بتكتب':'بيتحفظ لوحده أول ما تكتب';
+ $('ov3').classList.add('on');if(!m)setTimeout(()=>$('mClient').focus(),50);
+}
+function flushMeet(){
+ clearTimeout(mTimer);if(!meetId)return;
+ const f={client:$('mClient').value.trim(),date:$('mDate').value||key(new Date()),text:$('mText').value,actions:$('mAct').value};
+ let m=state.meetings.find(x=>x.id===meetId);
+ if(!m){if(!f.client&&!f.text.trim()&&!f.actions.trim())return;m={id:meetId,ts:Date.now()};state.meetings.push(m)}
+ if(m.client===f.client&&m.date===f.date&&m.text===f.text&&m.actions===f.actions)return;
+ Object.assign(m,f,{upd:Date.now()});put('meetings',m);$('mSaved').textContent='اتحفظ';
+}
+for(const id of ['mClient','mDate','mText','mAct'])$(id).addEventListener('input',()=>{$('mSaved').textContent='بيحفظ…';clearTimeout(mTimer);mTimer=setTimeout(flushMeet,800)});
+$('newMeet').onclick=()=>openMeet(null);
+$('mq').addEventListener('input',renderMeets);
+$('meets').addEventListener('click',e=>{const c=e.target.closest('.note.mt');if(!c)return;const m=state.meetings.find(x=>x.id===c.dataset.id);if(m)openMeet(m)});
+$('mClose').onclick=()=>{close();meetId=null};
+$('mToTasks').onclick=()=>{
+ flushMeet();const m=state.meetings.find(x=>x.id===meetId);
+ const lines=$('mAct').value.split('\n').map(x=>x.replace(/^[-*•\d.)\s]+/,'').trim()).filter(Boolean);
+ if(!lines.length)return toast('اكتب المطلوب منك الأول، كل حاجة في سطر');
+ const done=new Set(m?.converted||[]);let n=0;
+ for(const l of lines){if(done.has(l))continue;done.add(l);n++;
+  const t={id:uid(),text:l+(m&&m.client?` (${m.client})`:''),week:curWeek(),day:null,done:false,rolled:0,ts:Date.now()+n,meet:meetId};
+  state.tasks.push(t);put('tasks',t)}
+ if(m){m.converted=[...done];put('meetings',m)}
+ toast(n?`اتضاف ${n} تاسك للأسبوع ده تحت "لسه ملهاش يوم"`:'المطلوب ده اتحوّل لتاسكات قبل كده');
+};
+$('mDel').onclick=()=>{
+ clearTimeout(mTimer);const m=state.meetings.find(x=>x.id===meetId);meetId=null;close();
+ if(!m)return;state.meetings.splice(state.meetings.indexOf(m),1);del('meetings',m);renderMeets();
+ toast('الميتنج اتمسح',()=>{state.meetings.push(m);put('meetings',m);renderMeets()});
+};
+try{const lt=localStorage.getItem('kk-tab');if(lt==='n'||lt==='m')tab(lt)}catch(e){}
+render();
+
 startCloud();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
